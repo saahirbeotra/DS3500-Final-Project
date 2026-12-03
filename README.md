@@ -26,8 +26,6 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-For Windows, use `.venv\Scripts\activate` instead.
-
 ### 3. Install Dependencies
 
 ```bash
