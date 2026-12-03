@@ -41,26 +41,7 @@ def list_players(min_games: int = Query(default=0, ge=0, le=82)):
     return {"data": storage.get_players(min_games), "total_rows": storage.count()}
 
 
-@app.get("/analysis/salary-performance")
-def salary_performance(
-    metric: str = Query(default="ppg"),
-    min_games: int = Query(default=20, ge=0, le=82),
-):
-    if metric not in ("ppg", "apg", "rpg"):
-        raise HTTPException(status_code=400, detail="Metric must be ppg, apg, or rpg")
-    key = f"salary-performance:{metric}:{min_games}"
-    cached = cache.get(key)
-    if cached is not None:
-        logger.info("Cache HIT: %s", key)
-        return cached
-    logger.info("Cache MISS: %s", key)
-    rows = storage.get_players(min_games)
-    data = [
-        {"player": row["player"], "team": row["team"],
-         "salary_millions": round(row["salary"] / 1_000_000, 3),
-         "performance": row[metric], "games": row["games"]}
-        for row in rows
-    ]
-    result = {"metric": metric, "data": data, "total_rows": len(data)}
-    cache.set(key, result, ttl=90)
-    return result
+from features.saahir import router, setup_feature
+
+setup_feature(storage, cache)
+app.include_router(router)
