@@ -1,8 +1,8 @@
-
 import requests
 import streamlit as st
 
 from features.saahir import show_feature
+from features.ian import show_value_index
 
 API = "http://127.0.0.1:8000"
 
@@ -15,7 +15,7 @@ page = st.sidebar.radio(
     "Choose a feature",
     [
         "Salary vs. Performance (Saahir)",
-        "Teammate Feature 2",
+        "NBA Player Best Value Index (Ian)",
         "Teammate Feature 3",
         "Teammate Feature 4",
     ],
@@ -52,8 +52,8 @@ if uploaded_file and st.sidebar.button("Save to database"):
 if page == "Salary vs. Performance (Saahir)":
     show_feature(API)
 
-elif page == "Teammate Feature 2":
-    st.info("Reserved for teammate 2. Add their feature to features/feature_2.py.")
+elif page == "NBA Player Best Value Index (Ian)":
+    show_value_index(API)
 
 elif page == "Teammate Feature 3":
     st.info("Reserved for teammate 3. Add their feature to features/feature_3.py.")

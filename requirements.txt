@@ -8,3 +8,4 @@ requests
 plotly
 pytest
 httpx
+scikit-learn
