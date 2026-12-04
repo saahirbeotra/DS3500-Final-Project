@@ -137,3 +137,96 @@ def test_invalid_upload_preserves_data(client):
 
     assert response.status_code == 400
     assert storage.count() == 4
+
+
+# ---- Team Payroll Efficiency (Ryan) ----
+
+TEAM_CSV = b"""player,team,salary,ppg,apg,rpg,games
+Player A,BOS,30000000,20.0,5.0,5.0,80
+Player B,BOS,10000000,10.0,2.0,4.0,60
+Player C,NYK,50000000,25.0,6.0,8.0,40
+Traded Player,2TM,20000000,15.0,3.0,3.0,70
+"""
+
+
+def upload_teams(api):
+    response = api.post(
+        "/upload",
+        files={"file": ("teams.csv", TEAM_CSV, "text/csv")},
+    )
+    assert response.status_code == 200
+
+
+def test_team_payroll_totals(client):
+    api, storage = client
+
+    upload_teams(api)
+
+    response = api.get("/analysis/team-payroll", params={"metric": "ppg"})
+
+    assert response.status_code == 200
+    body = response.json()
+
+    # The 2TM player is excluded; BOS and NYK remain
+    assert body["total_rows"] == 2
+    assert body["excluded_players"] == 1
+
+    teams = {row["team"]: row for row in body["data"]}
+
+    # BOS: $40M payroll, 20*80 + 10*60 = 2200 points -> $18,182 per point
+    assert teams["BOS"]["payroll_millions"] == 40.0
+    assert teams["BOS"]["total_production"] == 2200
+    assert teams["BOS"]["cost_per_unit"] == 18182
+
+    # NYK: $50M / (25*40 = 1000 points) = $50,000 per point
+    assert teams["NYK"]["cost_per_unit"] == 50000
+
+    # Sorted most efficient first
+    assert body["data"][0]["team"] == "BOS"
+    assert body["data"][0]["rank"] == 1
+
+
+def test_team_payroll_min_games(client):
+    api, storage = client
+
+    upload_teams(api)
+
+    response = api.get(
+        "/analysis/team-payroll",
+        params={"metric": "ppg", "min_games": 70},
+    )
+
+    teams = {row["team"]: row for row in response.json()["data"]}
+
+    assert list(teams) == ["BOS"]
+    assert teams["BOS"]["players"] == 1
+
+
+def test_team_payroll_cache_invalidated_on_upload(client):
+    api, storage = client
+
+    upload_teams(api)
+
+    first = api.get("/analysis/team-payroll", params={"metric": "apg"})
+    key = "team-payroll:apg:0"
+    assert main.cache.get(key) == first.json()
+
+    upload_teams(api)
+    assert main.cache.get(key) is None
+
+
+def test_team_payroll_invalid_metric(client):
+    api, storage = client
+
+    response = api.get("/analysis/team-payroll", params={"metric": "salary"})
+
+    assert response.status_code == 400
+
+
+def test_team_payroll_empty_database(client):
+    api, storage = client
+
+    response = api.get("/analysis/team-payroll")
+
+    assert response.status_code == 200
+    assert response.json()["data"] == []

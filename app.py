@@ -3,6 +3,7 @@ import streamlit as st
 
 from features.saahir import show_feature
 from features.ian import show_value_index
+from features.ryan import show_team_payroll
 
 API = "http://127.0.0.1:8000"
 
@@ -16,7 +17,7 @@ page = st.sidebar.radio(
     [
         "Salary vs. Performance (Saahir)",
         "NBA Player Best Value Index (Ian)",
-        "Teammate Feature 3",
+        "Team Payroll Efficiency (Ryan)",
         "Teammate Feature 4",
     ],
 )
@@ -55,8 +56,8 @@ if page == "Salary vs. Performance (Saahir)":
 elif page == "NBA Player Best Value Index (Ian)":
     show_value_index(API)
 
-elif page == "Teammate Feature 3":
-    st.info("Reserved for teammate 3. Add their feature to features/feature_3.py.")
+elif page == "Team Payroll Efficiency (Ryan)":
+    show_team_payroll(API)
 
 elif page == "Teammate Feature 4":
     st.info("Reserved for teammate 4. Add their feature to features/feature_4.py.")
