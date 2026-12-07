@@ -140,7 +140,7 @@ def show_player_comps(api_url):
 
     player = st.selectbox("Player", names)
     k = st.slider("Number of comps", 3, 15, 5)
-    min_games = st.slider("Minimum games for comps", 0, 82, 20)
+    min_games = st.slider("Minimum games played", 0, 82, 20)
 
     try:
         response = requests.get(
