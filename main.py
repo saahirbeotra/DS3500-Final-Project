@@ -13,6 +13,8 @@ from features.ian import router as ian_router
 from features.ian import setup_feature as ian_setup_feature
 from features.ryan import router as ryan_router
 from features.ryan import setup_feature as ryan_setup_feature
+from features.muad import router as muad_router
+from features.muad import setup_feature as muad_setup_feature
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -77,3 +79,6 @@ app.include_router(ian_router)
 
 ryan_setup_feature(storage, cache)
 app.include_router(ryan_router)
+
+muad_setup_feature(storage, cache)
+app.include_router(muad_router)
