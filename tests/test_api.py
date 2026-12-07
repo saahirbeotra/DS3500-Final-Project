@@ -1,4 +1,4 @@
-
+# python -m pytest tests -v
 import pytest
 from fastapi.testclient import TestClient
 
