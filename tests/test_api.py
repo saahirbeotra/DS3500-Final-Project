@@ -232,10 +232,8 @@ def test_team_payroll_empty_database(client):
     assert response.json()["data"] == []
 
 
-# =========================================================
-# Player Comps tests (Muad)
-# =========================================================
 
+# Player Comps tests (Muad)
 
 def test_player_comps(client):
     api, storage = client
