@@ -13,7 +13,7 @@ Jayson Tatum,BOS,34848000,26.8,6.0,8.7,72
 Example Player,NYK,5000000,8.0,2.0,3.0,10
 """
 
-
+# --- Shared Main.py Test ----
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     test_storage = PlayerStorage(tmp_path / "test.db")
@@ -61,6 +61,7 @@ def test_upload_and_persistence(client):
     another = PlayerStorage(storage.path)
     assert another.count() == 4
 
+# --- Salary vs. Perfomance Test ---
 
 def test_salary_performance_filter(client):
     api, storage = client
@@ -139,7 +140,7 @@ def test_invalid_upload_preserves_data(client):
     assert storage.count() == 4
 
 
-# ---- Team Payroll Efficiency (Ryan) ----
+# ---- Team Payroll Efficiency ----
 
 TEAM_CSV = b"""player,team,salary,ppg,apg,rpg,games
 Player A,BOS,30000000,20.0,5.0,5.0,80
@@ -232,8 +233,7 @@ def test_team_payroll_empty_database(client):
     assert response.json()["data"] == []
 
 
-
-# Player Comps tests (Muad)
+# ---- Player Comps tests ----
 
 def test_player_comps(client):
     api, storage = client
