@@ -122,7 +122,7 @@ def show_team_payroll(api_url):
     )
 
     min_games = st.slider(
-        "Only count players with at least this many games",
+        "Minimum games played",
         0, 82, 0,
         key="team_payroll_min_games",
     )
