@@ -282,3 +282,129 @@ def test_player_comps_unknown_player(client):
     )
 
     assert response.status_code == 404
+
+
+# ---- NBA Player Best Value Index Tests (Ian) ----
+
+VALUE_CSV = b"""player,team,salary,ppg,apg,rpg,games
+Stephen Curry,GSW,55761216,24.5,6.0,4.4,70
+Nikola Jokic,DEN,51415938,29.6,10.2,12.7,80
+Jayson Tatum,BOS,34848000,26.8,6.0,8.7,72
+Player A,NYK,5000000,8.0,2.0,3.0,10
+Player B,LAL,12000000,15.0,4.0,5.0,65
+Player C,MIA,8000000,12.0,3.0,4.0,60
+Player D,BOS,15000000,18.0,5.0,6.0,75
+"""
+
+
+def upload_value_players(api):
+    response = api.post(
+        "/upload",
+        files={"file": ("value.csv", VALUE_CSV, "text/csv")},
+    )
+    assert response.status_code == 200
+
+
+def test_value_index_calculation(client):
+    api, storage = client
+
+    upload_value_players(api)
+
+    response = api.get(
+        "/analysis/value-index",
+        params={"min_games": 0},
+    )
+    assert response.status_code == 200
+    body = response.json()
+
+    assert body["total_rows"] > 0
+
+    for row in body["data"]:
+        assert row["value_index"] == row["estimated_value"] / row["salary"]
+
+
+def test_value_index_best_ranking(client):
+    api, storage = client
+
+    upload_value_players(api)
+
+    response = api.get(
+        "/analysis/value-index",
+        params={"ranking": "Best Value", "min_games": 0},
+    )
+    assert response.status_code == 200
+    scores = [row["value_index"] for row in response.json()["data"]]
+
+    assert len(scores) > 1
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_value_index_worst_ranking(client):
+    api, storage = client
+
+    upload_value_players(api)
+
+    response = api.get(
+        "/analysis/value-index",
+        params={"ranking": "Worst Value", "min_games": 0},
+    )
+    assert response.status_code == 200
+    scores = [row["value_index"] for row in response.json()["data"]]
+
+    assert len(scores) > 1
+    assert scores == sorted(scores)
+
+
+def test_value_index_min_games(client):
+    api, storage = client
+
+    upload_value_players(api)
+
+    response = api.get(
+        "/analysis/value-index",
+        params={"min_games": 70},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total_rows"] > 0
+    assert all(
+        row["games"] >= 70
+        for row in body["data"]
+    )
+
+
+def test_value_index_invalid_ranking(client):
+    api, storage = client
+
+    response = api.get(
+        "/analysis/value-index",
+        params={"ranking": "Invalid"},
+    )
+    assert response.status_code == 400
+
+
+def test_value_index_cache_invalidation(client):
+    api, storage = client
+
+    upload_value_players(api)
+
+    first = api.get(
+        "/analysis/value-index",
+        params={"min_games": 0, "limit": 10, "ranking": "Best Value"},
+    )
+
+    assert first.status_code == 200
+
+    key = "value-index:0:10:Best Value"
+    assert main.cache.get(key) == first.json()
+
+    second = api.get(
+        "/analysis/value-index",
+        params={"min_games": 0, "limit": 10, "ranking": "Best Value"},
+    )
+
+    assert second.json() == first.json()
+
+    upload_value_players(api)
+    assert main.cache.get(key) is None
