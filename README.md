@@ -49,6 +49,7 @@ Swagger API documentation: http://127.0.0.1:8000/docs
 Open a second terminal in the project folder:
 
 ```bash
+source .venv/bin/activate
 python -m streamlit run app.py
 ```
 
@@ -72,3 +73,48 @@ The data is stored in SQLite and remains available after refreshing or restartin
 ```bash
 python -m pytest tests -v
 ```
+## Individual Contributions
+
+### Saahir — Salary vs. Performance
+
+- Implemented an interactive visualization comparing NBA player salaries with points, assists, and rebounds per game.
+- Added performance metric and minimum games played filters.
+- Implemented the `/analysis/salary-performance` API endpoint.
+- Wrote automated tests for salary-performance analysis, filtering, and caching.
+
+### Ian — NBA Player Best Value Index
+
+- Implemented a multiple linear regression model to estimate player salaries using points, assists, rebounds, and games played.
+- Calculated a value index by dividing estimated salary by actual salary.
+- Added best and worst value rankings, interactive charts, and filtering options.
+- Implemented the `/analysis/value-index` API endpoint.
+- Wrote six automated tests covering value index calculations, best and worst rankings, minimum games filtering, invalid ranking handling, and cache invalidation.
+
+### Ryan — Team Payroll Efficiency
+
+- Implemented an analysis comparing team payroll with total season production.
+- Added interactive visualizations for the cost per point, assist, or rebound.
+- Implemented the `/analysis/team-payroll` API endpoint.
+- Wrote automated tests for team payroll calculations, filtering, validation, and caching.
+
+### Muad — Player Comps
+
+- Implemented a player comparison feature using standardized performance statistics to identify similar players.
+- Added interactive visualizations comparing player performance and salaries.
+- Implemented the `/analysis/player-comps` API endpoint.
+- Wrote automated tests for player comparisons and invalid player handling.
+
+## Caching
+
+The application uses an in-memory cache to store API analysis results and avoid repeating calculations for identical requests.
+
+Each feature uses a cache key containing the request parameters that affect its results:
+
+| Feature | Cache Key Parameters |
+|---|---|
+| Salary vs. Performance | Metric, minimum games |
+| NBA Player Best Value Index | Minimum games, player limit, ranking |
+| Team Payroll Efficiency | Metric, minimum games |
+| Player Comps | Player name, number of comparisons, minimum games |
+
+Cached responses expire after 90 seconds. When a new CSV dataset is successfully uploaded, the application invalidates all cached results to ensure subsequent requests use the updated SQLite data.

@@ -1,4 +1,8 @@
-"""Reserved for a Ian's new feature."""
+"""
+NBA Player Best Value Index feature by Ian.
+Uses multiple linear regression to estimate player salaries
+and compare estimated salaries with actual salaries.
+"""
 import pandas as pd
 import plotly.express as px
 import requests

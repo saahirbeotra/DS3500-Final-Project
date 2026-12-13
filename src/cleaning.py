@@ -17,6 +17,7 @@ def clean_players(df):
     df = df.dropna(subset=COLUMNS).drop_duplicates(subset=["player"])
     df = df[(df["player"] != "") & (df["team"] != "")]
     df = df[(df["salary"] > 0) & (df["games"] >= 0) & (df["games"] <= 82)]
+    df = df[(df["ppg"] >= 0) &(df["apg"] >= 0) &(df["rpg"] >= 0)]
     if df.empty:
         raise ValueError("No valid player rows found")
     return df
